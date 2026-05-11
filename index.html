@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Érase una Vez | Librería Premium</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff4757;
+            --secondary: #2f3542;
+            --accent: #ffa502;
+            --glass: rgba(255, 255, 255, 0.9);
+            --shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f1f2f6;
+            color: var(--secondary);
+            scroll-behavior: smooth;
+        }
+
+        /* Header Estilo Pro */
+        header {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 1rem 5%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .logo { 
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem; 
+            color: var(--primary); 
+            font-weight: bold;
+        }
+
+        .nav-links { list-style: none; display: flex; gap: 2rem; }
+        .nav-links a { text-decoration: none; color: var(--secondary); font-weight: 600; transition: 0.3s; cursor: pointer; }
+        .nav-links a:hover { color: var(--primary); }
+
+        /* Hero con Fondo de Libros */
+        .hero {
+            height: 70vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                        url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding: 0 20px;
+        }
+
+        .hero-content h1 { font-family: 'Playfair Display', serif; font-size: 4rem; margin-bottom: 1rem; }
+        .hero-content p { font-size: 1.2rem; margin-bottom: 2rem; }
+
+        /* Catálogo */
+        .container { padding: 5rem 8%; }
+        .section-title { text-align: center; margin-bottom: 3rem; font-family: 'Playfair Display', serif; font-size: 3rem; }
+
+        .filter-tabs { display: flex; justify-content: center; gap: 1rem; margin-bottom: 3rem; flex-wrap: wrap; }
+        .tab { 
+            padding: 10px 25px; border: 2px solid var(--primary); background: transparent; 
+            color: var(--primary); cursor: pointer; border-radius: 30px; font-weight: 600; transition: 0.3s;
+        }
+        .tab.active, .tab:hover { background: var(--primary); color: white; }
+
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 40px;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .book-card:hover { transform: translateY(-15px); }
+
+        .book-img { width: 100%; height: 400px; object-fit: cover; }
+        
+        .book-info { padding: 20px; }
+        .book-tag { font-size: 0.7rem; text-transform: uppercase; color: var(--primary); font-weight: 700; }
+        .book-info h3 { margin: 5px 0; font-size: 1.3rem; }
+        .book-resumen { font-size: 0.85rem; color: #666; margin-bottom: 15px; }
+        
+        .book-footer { display: flex; justify-content: space-between; align-items: center; }
+        .price { font-size: 1.4rem; font-weight: 700; color: var(--secondary); }
+        
+        .btn-add { 
+            background: var(--primary); color: white; border: none; padding: 10px 15px; 
+            border-radius: 10px; cursor: pointer; font-weight: 600; transition: 0.2s;
+        }
+        .btn-add:hover { background: #ff6b81; }
+
+        /* Modales */
+        .modal {
+            display: none; position: fixed; z-index: 2000; left: 0; top: 0; 
+            width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: white; margin: 5% auto; padding: 30px; width: 90%; max-width: 500px; border-radius: 20px;
+        }
+        .close { float: right; font-size: 28px; cursor: pointer; }
+
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; }
+
+        /* Footer */
+        footer { background: var(--secondary); color: white; padding: 3rem 8%; text-align: center; }
+        .cart-count { background: var(--primary); color: white; padding: 2px 8px; border-radius: 50%; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">📖 Érase una Vez</div>
+    <ul class="nav-links">
+        <li><a href="#catalogo">Catálogo</a></li>
+        <li><a onclick="showModal('login-modal')">Mi Cuenta</a></li>
+        <li><a onclick="showModal('cart-modal')">Carrito <span class="cart-count" id="count">0</span></a></li>
+    </ul>
+</header>
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Tu Próxima Historia Comienza Aquí</h1>
+        <p>Selección curada de clásicos y novedades para mentes curiosas.</p>
+        <a href="#catalogo" class="btn-add" style="padding: 15px 40px; text-decoration: none;">Explorar</a>
+    </div>
+</section>
+
+<div class="container" id="catalogo">
+    <h2 class="section-title">Elige tu Aventura</h2>
+    <div class="filter-tabs" id="tabs">
+        <button class="tab active" onclick="render('Todos')">Todos</button>
+        <button class="tab" onclick="render('Fantasía')">Fantasía</button>
+        <button class="tab" onclick="render('Ciencia Ficción')">Sci-Fi</button>
+        <button class="tab" onclick="render('Misterio')">Misterio</button>
+    </div>
+    <div class="book-grid" id="grid"></div>
+</div>
+
+<footer>
+    <p>📍 Calle del Imaginario, 42 - Ciudad Ficticia</p>
+    <p>© 2026 Érase una Vez - Portafolio Profesional de Desarrollo Frontend</p>
+</footer>
+
+<!-- Modales -->
+<div id="login-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('login-modal')">&times;</span>
+        <h2 style="margin-bottom:20px">Acceso Auditoría</h2>
+        <input type="text" placeholder="Usuario">
+        <input type="password" placeholder="Contraseña">
+        <button class="btn-add" style="width:100%" onclick="alert('Sistema de pruebas: Acceso restringido')">Entrar</button>
+    </div>
+</div>
+
+<div id="cart-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('cart-modal')">&times;</span>
+        <h2 style="margin-bottom:20px">Tu Selección</h2>
+        <div id="cart-list"></div>
+        <hr style="margin:15px 0">
+        <h3>Total: $<span id="total">0.00</span></h3>
+        <button class="btn-add" style="width:100%; margin-top:15px">Proceder al Pago</button>
+    </div>
+</div>
+
+<script>
+    const db = [
+        { id: 1, t: "El Guardián del Caos", p: 22.50, cat: "Fantasía", r: "Un reino al borde del colapso y un héroe sin espada.", img: 10},
+        { id: 2, t: "Protocolo Marte", p: 18.99, cat: "Ciencia Ficción", r: "La primera colonia humana descubre que no están solos.", img: 20},
+        { id: 3, t: "Cero Negativo", p: 15.00, cat: "Misterio", r: "Un hacker encuentra archivos que nunca debieron existir.", img: 30},
+        { id: 4, t: "Alas de Ceniza", p: 25.40, cat: "Fantasía", r: "Dragones mecánicos en un mundo steampunk victoriano.", img: 40},
+        { id: 5, t: "Sinfonía Estelar", p: 21.00, cat: "Ciencia Ficción", r: "La música es la única forma de comunicación intergaláctica.", img: 50},
+        { id: 6, t: "El Último Susurro", p: 12.50, cat: "Misterio", r: "Un pueblo donde nadie habla después de las 8 PM.", img: 60},
+        { id: 7, t: "Legado de Magos", p: 19.90, cat: "Fantasía", r: "La magia tiene un precio, y se paga con recuerdos.", img: 70},
+        { id: 8, t: "Neo-Tokio 2099", p: 30.00, cat: "Ciencia Ficción", r: "Luces de neón y conspiraciones corporativas masivas.", img: 80},
+        { id: 9, t: "Rastro de Sangre", p: 14.20, cat: "Misterio", r: "Un crimen perfecto cometido en una habitación cerrada.", img: 90},
+        { id: 10, t: "Espejismos", p: 17.00, cat: "Fantasía", r: "Donde lo que ves es exactamente lo que te matará.", img: 100},
+        { id: 11, t: "IA: Despertar", p: 24.00, cat: "Ciencia Ficción", r: "Cuando el código empieza a sentir, la humanidad tiembla.", img: 110},
+        { id: 12, t: "Sombras en la Red", p: 16.50, cat: "Misterio", r: "Un rastro digital que conduce a un fantasma real.", img: 120},
+        { id: 13, t: "El Oráculo Azur", p: 28.00, cat: "Fantasía", r: "Visiones del futuro en un mundo sumergido.", img: 130},
+        { id: 14, t: "Motor de Almas", p: 20.00, cat: "Ciencia Ficción", r: "Naves espaciales impulsadas por la voluntad humana.", img: 140},
+        { id: 15, t: "La Llave de Plata", p: 13.99, cat: "Misterio", r: "Un objeto antiguo que abre puertas a otras dimensiones.", img: 150}
+    ];
+
+    let cart = [];
+
+    function render(filter) {
+        const grid = document.getElementById('grid');
+        grid.innerHTML = '';
+        
+        // Actualizar pestañas
+        document.querySelectorAll('.tab').forEach(t => {
+            t.classList.toggle('active', t.innerText === filter || (filter === 'Todos' && t.innerText === 'Todos'));
+        });
+
+        const items = filter === 'Todos' ? db : db.filter(b => b.cat === filter);
+
+        items.forEach(book => {
+            grid.innerHTML += `
+                <div class="book-card">
+                    <img src="https://picsum.photos/seed/${book.id + 50}/400/600" class="book-img" alt="${book.t}">
+                    <div class="book-info">
+                        <span class="book-tag">${book.cat}</span>
+                        <h3>${book.t}</h3>
+                        <p class="book-resumen">${book.r}</p>
+                        <div class="book-footer">
+                            <span class="price">$${book.p.toFixed(2)}</span>
+                            <button class="btn-add" onclick="addToCart(${book.id})">Agregar</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function addToCart(id) {
+        const book = db.find(b => b.id === id);
+        cart.push(book);
+        updateCartUI();
+    }
+
+    function updateCartUI() {
+        document.getElementById('count').innerText = cart.length;
+        const list = document.getElementById('cart-list');
+        const totalEl = document.getElementById('total');
+        list.innerHTML = '';
+        let total = 0;
+
+        cart.forEach((item, idx) => {
+            total += item.p;
+            list.innerHTML += `
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px">
+                    <span>${item.t}</span>
+                    <span>$${item.p.toFixed(2)} <button onclick="remove(${idx})" style="border:none; cursor:pointer">❌</button></span>
+                </div>
+            `;
+        });
+        totalEl.innerText = total.toFixed(2);
+    }
+
+    function remove(idx) {
+        cart.splice(idx, 1);
+        updateCartUI();
+    }
+
+    function showModal(id) { document.getElementById(id).style.display = 'block'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    // Inicialización
+    render('Todos');
+</script>
+
+</body>
+</html>
